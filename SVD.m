@@ -27,28 +27,30 @@ end
 termos = unique([tokens{:}]); #abre as 6 listas e os colchetes juntam tudo numa só, removendo repetições e pondo em ordem alfabetica
 V = numel(termos); #Coleta a quantas palavras diferentes os documentos após passar pelo tratamento anterior
 
+#Monta a matriz de contagem, com uma linha por documento e uma coluna por palavra do vocabulário
 tf = zeros(n, V);
 for i = 1:n
-  [~, loc] = ismember(tokens{i}, termos);
+  [~, loc] = ismember(tokens{i}, termos); #com duas saídas devolve a posição de cada palavra do documento no vocabulário
+  #soma 1 na célula correspondente a cada ocorrência, então uma palavra repetida no mesmo documento conta mais de uma vez.
   for j = loc
     tf(i, j) += 1;
   end
 end
 
-df  = sum(tf > 0, 1);
-idf = log((1 + n) ./ (1 + df)) + 1;
+df  = sum(tf > 0, 1); #vira verdadeiro/falso, e soma cada coluna. Resultado: em quantos documentos cada palavra aparece
+idf = log((1 + n) ./ (1 + df)) + 1; #Peso de raridade
 
 matriz_tfidf = tf .* idf;
 matriz_tfidf = matriz_tfidf ./ sqrt(sum(matriz_tfidf .^ 2, 2));
 
-% 3. SVD com 2 tópicos latentes
+# 3. SVD com 2 tópicos latentes
 k = 2;
 [U, S, Vt] = svd(matriz_tfidf, 'econ');
 matriz_lsa  = U(:, 1:k) * S(1:k, 1:k);
 componentes = Vt(:, 1:k)';
 
 % 4. Gráfico 1: documentos no espaço dos 2 tópicos
-grupo = [1 1 1 2 2 2];                       % 1 = tecnologia, 2 = esportes (rótulos só para colorir)
+grupo = [1 1 1 2 2 2];                       # 1 = tecnologia, 2 = esportes (rótulos só para colorir)
 cores = {[0.1 0.4 0.8], [0.9 0.4 0.1]};
 nomes_grupo = {"Tecnologia", "Esportes"};
 
