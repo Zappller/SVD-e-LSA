@@ -5,7 +5,8 @@ documentos = {
   "O processador e a placa de vídeo melhoram o desempenho do computador",
   "O time do atacante venceu o jogo no estádio",
   "O time marcou um gol e venceu o campeonato",
-  "A torcida do time comemorou a vitória do jogo no estádio"
+  "A torcida do time comemorou a vitória do jogo no estádio",
+  "O time usa o computador e o processador para analisar o jogo"
 };
 n = numel(documentos); #Conta os elementos do documento
 
@@ -49,13 +50,13 @@ k = 2;
 matriz_lsa  = U(:, 1:k) * S(1:k, 1:k);
 componentes = Vt(:, 1:k)';
 
-% 4. Gráfico 1: documentos no espaço dos 2 tópicos
-grupo = [1 1 1 2 2 2];                       # 1 = tecnologia, 2 = esportes (rótulos só para colorir)
-cores = {[0.1 0.4 0.8], [0.9 0.4 0.1]};
-nomes_grupo = {"Tecnologia", "Esportes"};
+# 4. Gráfico 1: documentos no espaço dos 2 tópicos
+grupo = [1 1 1 2 2 2 3];     # 1 = tecnologia, 2 = esportes, 3 = mista (doc 7)
+cores = {[0.1 0.4 0.8], [0.9 0.4 0.1], [0.2 0.7 0.3]};   # azul, laranja, verde
+nomes_grupo = {"Tecnologia", "Esportes", "Mista"};
 
 figure(1); clf; hold on;
-for g = 1:2
+for g = 1:numel(nomes_grupo)
   idx = find(grupo == g);
   h(g) = plot(matriz_lsa(idx, 1), matriz_lsa(idx, 2), 'o', ...
               'MarkerSize', 12, 'MarkerFaceColor', cores{g}, 'MarkerEdgeColor', 'k');
@@ -63,14 +64,14 @@ end
 for i = 1:n
   text(matriz_lsa(i, 1) + 0.03, matriz_lsa(i, 2) + 0.03, sprintf("Doc %d", i), 'FontSize', 11);
 end
-line(xlim(), [0 0], 'Color', [0.6 0.6 0.6]);   % eixos de referência
+line(xlim(), [0 0], 'Color', [0.6 0.6 0.6]);   # eixos de referência
 line([0 0], ylim(), 'Color', [0.6 0.6 0.6]);
 xlabel("Tópico 1"); ylabel("Tópico 2");
 title("Documentos no espaço dos tópicos latentes");
 legend(h, nomes_grupo, 'Location', 'best');
 grid on; hold off;
 
-% 5. Gráfico 2: palavras mais fortes de cada tópico (valor absoluto do peso)
+# 5. Gráfico 2: palavras mais fortes de cada tópico (valor absoluto do peso)
 ntop = 5;
 figure(2); clf;
 for i = 1:k
@@ -79,7 +80,7 @@ for i = 1:k
   idx = idx(1:ntop);
 
   subplot(1, k, i);
-  barh(pesos(idx(end:-1:1)));                  % maior peso fica no topo
+  barh(pesos(idx(end:-1:1)));                  # maior peso fica no topo
   set(gca, 'ytick', 1:ntop, 'yticklabel', termos(idx(end:-1:1)));
   xlabel("Peso absoluto");
   title(sprintf("Tópico %d", i));
